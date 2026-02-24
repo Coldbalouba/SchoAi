@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SchoAI Student</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --bg-color: #f3f4f6;
+      --chat-bg: #ffffff;
+      --msg-user: #e0e7ff;
+      --msg-ai: #f3f4f6;
+      --sidebar-bg: #ffffff;
+      --border-color: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-color);
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .layout {
+      display: flex;
+      height: 100vh;
+      max-width: 1400px;
+      margin: 0 auto;
+      background: var(--bg-color);
+    }
+
+    .chat {
+      flex: 3;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--chat-bg);
+      position: relative;
+    }
+    
+    .chat-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #fff;
+    }
+    
+    .chat-header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: #111827;
+    }
+    
+    .chat-logo {
+      width: 32px;
+      height: 32px;
+      background: var(--primary);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    .announce {
+      flex: 1;
+      background: var(--sidebar-bg);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      min-width: 300px;
+      max-width: 400px;
+    }
+    
+    .announce-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .announce-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .announce-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      scroll-behavior: smooth;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 1rem;
+      max-width: 800px;
+    }
+    
+    .msg-row.me {
+      flex-direction: row-reverse;
+      align-self: flex-end;
+    }
+    
+    .msg-row.ai {
+      align-self: flex-start;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    
+    .avatar.user { background: #4f46e5; color: white; }
+    .avatar.bot { background: #10b981; color: white; }
+
+    .msg-bubble {
+      padding: 1rem 1.25rem;
+      border-radius: 1rem;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      max-width: 100%;
+    }
+
+    .msg-row.me .msg-bubble {
+      background: var(--primary);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-row.ai .msg-bubble {
+      background: var(--msg-ai);
+      color: #1f2933;
+      border-bottom-left-radius: 4px;
+    }
+    
+    .msg-row.info {
+      align-self: center;
+      width: 100%;
+    }
+    
+    .msg-row.info .msg-bubble {
+      background: transparent;
+      color: #6b7280;
+      font-size: 0.85rem;
+      text-align: center;
+      box-shadow: none;
+      padding: 0.5rem;
+    }
+
+    .input-area {
+      padding: 1.5rem;
+      background: white;
+      border-top: 1px solid var(--border-color);
+    }
+    
+    .input-wrapper {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+      background: white;
+    }
+
+    textarea {
+      flex: 1;
+      min-height: 50px;
+      max-height: 200px;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      border: 1px solid #d1d5db;
+      font-family: inherit;
+      resize: none;
+      font-size: 0.95rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    button#sendBtn {
+      height: 46px;
+      padding: 0 1.25rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+    
+    button#sendBtn:hover {
+      background: #4338ca;
+    }
+
+    .ann-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      transition: transform 0.1s;
+    }
+    
+    .ann-card:hover {
+      background: #fff;
+      border-color: #d1d5db;
+    }
+    
+    .ann-time {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-bottom: 0.5rem;
+      display: block;
+      font-weight: 500;
+    }
+    
+    .ann-text {
+      font-size: 0.9rem;
+      color: #1f2933;
+      line-height: 1.4;
+    }
+
+    .policy-notice {
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 0.75rem 1rem;
+      margin: 1rem 1.5rem 0;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      text-align: center;
+      border: 1px solid #e0e7ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="chat">
+      <div class="chat-header">
+        <img id="studentIcon" class="chat-logo" src="/api/icon" alt="Icon" style="display: none; width: 32px; height: 32px; border-radius: 8px; object-fit: cover;" onerror="this.style.display='none'; document.getElementById('defaultLogo').style.display='grid';">
+        <div id="defaultLogo" class="chat-logo">S</div>
+        <h1 id="studentAppName">SchoAI Student Assistant</h1>
+      </div>
+      
+      <div class="policy-notice" id="welcomeNotice">
+        🎓 <strong>Welcome to SchoAI</strong> — Your school's approved AI assistant. Please use this tool responsibly for learning.
+      </div>
+      
+      <div class="msgs" id="msgs">
+        <!-- Messages will appear here -->
+      </div>
+      
+      <div class="input-area">
+        <div class="input-wrapper">
+          <textarea id="msgInput" placeholder="Ask a question..." rows="1"></textarea>
+          <button id="sendBtn">Send</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="announce">
+      <div class="announce-header">
+        <h2>Announcements</h2>
+      </div>
+      <div class="announce-list" id="annList">
+        <!-- Announcements -->
+      </div>
+      <div style="margin-top: auto; padding: 1rem; font-size: 0.75rem; color: #9ca3af; text-align: center;">
+        SchoAI — Made by <strong>AJ (Ahmed Jouini)</strong>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (async function() {
+      // ===== DNS-LEVEL BLOCKING SYSTEM =====
+      // Intercept ALL navigation attempts and route through proxy
+      
+      let blockedSites = [];
+      const serverOrigin = window.location.origin;
+
+      async function loadBlockedSites() {
+        try {
+          const res = await fetch('/api/blocked-sites');
+          if (!res.ok) return;
+          const data = await res.json();
+          blockedSites = (data.blockedSites || []).map(s => s.toLowerCase());
+        } catch (err) {
+          console.error('Failed to load blocked sites:', err);
+        }
+      }
+
+      function isBlocked(url) {
+        if (!url || !blockedSites.length) return false;
+        try {
+          const urlObj = new URL(url.startsWith('http') ? url : 'https://' + url);
+          const domain = urlObj.hostname.toLowerCase();
+          
+          // More aggressive blocking check
+          for (const blocked of blockedSites) {
+            const blockedLower = blocked.toLowerCase().trim();
+            if (!blockedLower) continue;
+            
+            // Exact match
+            if (domain === blockedLower) return true;
+            
+            // Subdomain match (e.g., blocked "example.com" blocks "www.example.com")
+            if (domain.endsWith('.' + blockedLower) || domain === blockedLower) return true;
+            
+            // Contains match
+            if (domain.includes(blockedLower) || blockedLower.includes(domain)) return true;
+          }
+          return false;
+        } catch {
+          const lowerUrl = url.toLowerCase();
+          return blockedSites.some(blocked => {
+            const blockedLower = blocked.toLowerCase().trim();
+            return lowerUrl.includes(blockedLower) || blockedLower.includes(lowerUrl);
+          });
+        }
+      }
+
+      function getProxyUrl(url) {
+        return `${serverOrigin}/proxy?url=${encodeURIComponent(url)}`;
+      }
+
+      // Intercept all link clicks (but not buttons or form elements)
+      document.addEventListener('click', function(e) {
+        // Don't intercept if clicking on buttons, inputs, or other interactive elements
+        const targetEl = e.target;
+        
+        // Check if it's a button or inside a button
+        if (targetEl.tagName === 'BUTTON' || targetEl.closest('button')) {
+          return; // Let the button handle its own click - don't prevent default
+        }
+        
+        // Check if it's an input or textarea
+        if (targetEl.tagName === 'INPUT' || targetEl.tagName === 'TEXTAREA' || 
+            targetEl.closest('input') || targetEl.closest('textarea')) {
+          return; // Let inputs handle their own clicks
+        }
+        
+        // Only intercept anchor tags
+        let target = targetEl;
+        while (target && target !== document.body) {
+          if (target.tagName === 'A' && target.href) {
+            const href = target.href;
+            // Only intercept external links
+            if (href.startsWith('http://') || href.startsWith('https://')) {
+              try {
+                const urlObj = new URL(href);
+                if (urlObj.origin !== serverOrigin) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  e.stopImmediatePropagation();
+                  window.location.href = getProxyUrl(href);
+                  return false;
+                }
+              } catch {}
+            }
+            break; // Found an anchor, stop searching
+          }
+          target = target.parentElement;
+        }
+      }, true);
+
+      // Intercept window.open
+      const originalOpen = window.open;
+      window.open = function(url, target, features) {
+        if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+          try {
+            const urlObj = new URL(url);
+            if (urlObj.origin !== serverOrigin) {
+              return originalOpen.call(window, getProxyUrl(url), target, features);
+            }
+          } catch {}
+        }
+        return originalOpen.call(window, url, target, features);
+      };
+
+      // Intercept form submissions
+      document.addEventListener('submit', function(e) {
+        const form = e.target;
+        if (form.tagName === 'FORM' && form.action) {
+          try {
+            const urlObj = new URL(form.action);
+            if (urlObj.origin !== serverOrigin) {
+              e.preventDefault();
+              window.location.href = getProxyUrl(form.action);
+              return false;
+            }
+          } catch {}
+        }
+      }, true);
+
+      // Intercept navigation attempts (only if not already defined)
+      try {
+        const originalAssign = window.location.assign;
+        const originalReplace = window.location.replace;
+        
+        // Check if already defined by checking descriptor
+        const assignDescriptor = Object.getOwnPropertyDescriptor(window.location, 'assign');
+        const replaceDescriptor = Object.getOwnPropertyDescriptor(window.location, 'replace');
+        
+        // Only define if not already defined or if configurable
+        if (!assignDescriptor || (assignDescriptor.configurable !== false)) {
+          try {
+            Object.defineProperty(window.location, 'assign', {
+              configurable: true,
+              writable: false,
+              value: function(url) {
+                if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+                  try {
+                    const urlObj = new URL(url);
+                    if (urlObj.origin !== serverOrigin) {
+                      return originalAssign.call(window.location, getProxyUrl(url));
+                    }
+                  } catch {}
+                }
+                return originalAssign.call(window.location, url);
+              }
+            });
+          } catch (e) {
+            // Property might not be configurable, skip it
+            console.warn('Could not intercept location.assign:', e);
+          }
+        }
+
+        if (!replaceDescriptor || (replaceDescriptor.configurable !== false)) {
+          try {
+            Object.defineProperty(window.location, 'replace', {
+              configurable: true,
+              writable: false,
+              value: function(url) {
+                if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+                  try {
+                    const urlObj = new URL(url);
+                    if (urlObj.origin !== serverOrigin) {
+                      return originalReplace.call(window.location, getProxyUrl(url));
+                    }
+                  } catch {}
+                }
+                return originalReplace.call(window.location, url);
+              }
+            });
+          } catch (e) {
+            // Property might not be configurable, skip it
+            console.warn('Could not intercept location.replace:', e);
+          }
+        }
+      } catch (e) {
+        // If we can't redefine, just use the original functions
+        console.warn('Could not intercept location methods:', e);
+      }
+
+      // Intercept beforeunload to check for blocked navigation
+      window.addEventListener('beforeunload', function(e) {
+        // This won't prevent navigation but can show a warning
+        // The actual blocking happens at the proxy level
+      });
+
+      // Monitor for direct URL changes and force all external navigation through proxy
+      let lastUrl = window.location.href;
+      setInterval(async function() {
+        if (window.location.href !== lastUrl) {
+          const currentUrl = window.location.href;
+          // If navigating to external URL directly, redirect through proxy
+          if (currentUrl.startsWith('http://') || currentUrl.startsWith('https://')) {
+            try {
+              const urlObj = new URL(currentUrl);
+              if (urlObj.origin !== serverOrigin && !currentUrl.includes('/proxy?url=')) {
+                // Force all external URLs through proxy
+                await loadBlockedSites();
+                window.location.href = getProxyUrl(currentUrl);
+              }
+            } catch {}
+          }
+          lastUrl = window.location.href;
+        }
+      }, 100);
+      
+      // Also intercept beforeunload to catch navigation attempts
+      window.addEventListener('beforeunload', function(e) {
+        const currentUrl = window.location.href;
+        if (currentUrl.startsWith('http://') || currentUrl.startsWith('https://')) {
+          try {
+            const urlObj = new URL(currentUrl);
+            if (urlObj.origin !== serverOrigin && !currentUrl.includes('/proxy?url=')) {
+              // Redirect through proxy
+              loadBlockedSites().then(() => {
+                window.location.href = getProxyUrl(currentUrl);
+              });
+            }
+          } catch {}
+        }
+      });
+
+      // Intercept iframe src changes
+      const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          mutation.addedNodes.forEach(function(node) {
+            if (node.nodeType === 1) {
+              if (node.tagName === 'IFRAME' && node.src) {
+                try {
+                  const urlObj = new URL(node.src);
+                  if (urlObj.origin !== serverOrigin) {
+                    node.src = getProxyUrl(node.src);
+                  }
+                } catch {}
+              }
+              // Check nested iframes
+              const iframes = node.querySelectorAll && node.querySelectorAll('iframe');
+              if (iframes) {
+                iframes.forEach(function(iframe) {
+                  if (iframe.src) {
+                    try {
+                      const urlObj = new URL(iframe.src);
+                      if (urlObj.origin !== serverOrigin) {
+                        iframe.src = getProxyUrl(iframe.src);
+                      }
+                    } catch {}
+                  }
+                });
+              }
+            }
+          });
+        });
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+
+      const msgs = document.getElementById('msgs');
+      const sendBtn = document.getElementById('sendBtn');
+      const msgInput = document.getElementById('msgInput');
+
+      function addMsg(text, type) {
+        // type: 'me', 'ai', 'info'
+        const row = document.createElement('div');
+        row.className = 'msg-row ' + type;
+        
+        if (type !== 'info') {
+          const avatar = document.createElement('div');
+          avatar.className = 'avatar ' + (type === 'me' ? 'user' : 'bot');
+          avatar.textContent = type === 'me' ? 'U' : 'AI';
+          row.appendChild(avatar);
+        }
+        
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble';
+        
+        // Simple markdown-like parsing for AI
+        if (type === 'ai') {
+           // Basic formatting: newlines to <br>, bolding
+           let html = text
+             .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+             .replace(/\n/g, '<br>');
+           bubble.innerHTML = html;
+        } else {
+           bubble.textContent = text;
+        }
+        
+        row.appendChild(bubble);
+        msgs.appendChild(row);
+        msgs.scrollTop = msgs.scrollHeight;
+      }
+
+      async function loadAnnouncements() {
+        try {
+          const res = await fetch('/api/announcements');
+          if (!res.ok) throw new Error(await res.text());
+          const data = await res.json();
+          const list = document.getElementById('annList');
+          list.innerHTML = '';
+          data.forEach(entry => {
+            const div = document.createElement('div');
+            div.className = 'ann-card';
+            
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'ann-time';
+            const ts = entry.createdUtc ? new Date(entry.createdUtc).toLocaleString() : '';
+            timeSpan.textContent = ts;
+            
+            const textDiv = document.createElement('div');
+            textDiv.className = 'ann-text';
+            textDiv.textContent = entry.text;
+            
+            if (ts) div.appendChild(timeSpan);
+            div.appendChild(textDiv);
+            
+            list.appendChild(div);
+          });
+        } catch (err) {
+          console.error('Announcements error', err);
+        }
+      }
+
+      async function sendMessage() {
+        const text = msgInput.value.trim();
+        if (!text) return;
+        
+        addMsg(text, 'me');
+        msgInput.value = '';
+        msgInput.style.height = 'auto'; // Reset height
+        
+        try {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+          });
+          
+          if (!res.ok) {
+            addMsg('Error: ' + (await res.text()), 'ai');
+            return;
+          }
+          
+          const data = await res.json();
+          const reply = data.response || data.output || data.message || JSON.stringify(data);
+          addMsg(reply, 'ai');
+          
+          if (data.sourcesChecked && data.sourcesChecked > 0) {
+            addMsg(`📚 Used ${data.sourcesChecked} web source(s) for this answer`, 'info');
+          } else if (data.searchError) {
+            addMsg(`⚠️ Web search unavailable: ${data.searchError}`, 'info');
+          }
+        } catch (err) {
+          addMsg('Error: ' + err.message, 'ai');
+        }
+      }
+
+      sendBtn.addEventListener('click', sendMessage);
+      
+      msgInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+      
+      // Auto-resize textarea
+      msgInput.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+      });
+
+      // Load app config
+      async function loadAppConfig() {
+        try {
+          const data = await fetch('/api/app-config');
+          if (!data.ok) return;
+          const config = await data.json();
+          
+          if (config.appName) {
+            const appName = config.appName;
+            document.getElementById('studentAppName').textContent = appName + ' Student Assistant';
+            const welcomeEl = document.getElementById('welcomeNotice');
+            welcomeEl.innerHTML = `🎓 <strong>Welcome to ${appName}</strong> — Your school's approved AI assistant. Please use this tool responsibly for learning.`;
+          }
+          
+          if (config.iconPath) {
+            const iconUrl = '/api/icon?' + new Date().getTime();
+            const iconEl = document.getElementById('studentIcon');
+            iconEl.src = iconUrl;
+            iconEl.onload = () => {
+              iconEl.style.display = 'block';
+              document.getElementById('defaultLogo').style.display = 'none';
+            };
+          }
+        } catch (err) {
+          console.error('Failed to load app config:', err);
+        }
+      }
+
+      // Check if current page is viewing a blocked site (via proxy)
+      async function checkCurrentPage() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const proxiedUrl = urlParams.get('url');
+        if (proxiedUrl) {
+          await loadBlockedSites();
+          if (isBlocked(proxiedUrl)) {
+            // Already blocked by proxy, but ensure UI shows it
+            document.body.innerHTML = `
+              <div style="font-family: 'Segoe UI', system-ui, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <div style="text-align: center; padding: 2rem; background: rgba(255,255,255,0.1); border-radius: 1rem; backdrop-filter: blur(10px); max-width: 500px;">
+                  <h1 style="font-size: 2.5rem; margin: 0 0 1rem;">🚫</h1>
+                  <h1 style="font-size: 2rem; margin: 0 0 1rem;">Website Blocked</h1>
+                  <p style="font-weight: bold; font-size: 1.2rem; margin: 1rem 0;">${escapeHtml(new URL(proxiedUrl).hostname)}</p>
+                  <p style="font-size: 1.1rem; opacity: 0.9; line-height: 1.6;">This website has been blocked by your school's network policy. Please use approved educational resources only.</p>
+                  <button onclick="window.location.href='${serverOrigin}/student.html'" style="margin-top: 1.5rem; padding: 0.75rem 1.5rem; background: white; color: #667eea; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; font-size: 1rem;">Return to SchoAI</button>
+                </div>
+              </div>
+            `;
+            return;
+          }
+        }
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      // Initial load
+      await checkCurrentPage();
+      loadAnnouncements();
+      loadAppConfig();
+      loadBlockedSites();
+      
+      // Periodic refresh
+      setInterval(loadAnnouncements, 10000);
+      setInterval(loadBlockedSites, 30000);
+    })();
+  </script>
+</body>
+</html>

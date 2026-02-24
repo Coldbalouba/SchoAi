@@ -1,0 +1,1311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SchoAI Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --success-bg: #d1fae5;
+      --success-text: #065f46;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --header-bg: #1f2937;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background: var(--header-bg);
+      color: #fff;
+      padding: 0.75rem 1.5rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    header::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: var(--primary);
+      border-radius: 50%;
+      margin-right: 10px;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.3);
+    }
+
+    main {
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.875rem;
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+
+    .full-width { grid-column: 1 / -1; }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+      padding: 1rem 1.125rem;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+
+    .row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+
+    .value {
+      font-size: 0.9rem;
+      font-weight: 500;
+      word-break: break-all;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+
+    a:hover { color: var(--primary-hover); }
+
+    .status-ok {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 0.875rem;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 0.375rem;
+      border: none;
+      font-weight: 500;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+      width: fit-content;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: translateY(1px); }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: #059669; }
+    .btn-success:hover { background: #047857; }
+    .btn-secondary { background: #6b7280; }
+    .btn-secondary:hover { background: #4b5563; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.5rem;
+      border-radius: 0.375rem;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-family: inherit;
+      font-size: 0.8rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+      background: #fff;
+    }
+
+    textarea { min-height: 70px; resize: vertical; }
+
+    .ann-item {
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 0.625rem;
+      border-radius: 0.25rem;
+      font-size: 0.8rem;
+    }
+
+    .small { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.125rem; }
+
+    pre {
+      background: #111827;
+      color: #10b981;
+      padding: 0.75rem;
+      border-radius: 0.375rem;
+      height: 120px;
+      overflow: auto;
+      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .pill-ok {
+      display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px;
+      background: var(--success-bg); color: var(--success-text); font-weight: 600; font-size: 0.75rem;
+    }
+    .pill-bad {
+      display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px;
+      background: var(--error-bg); color: var(--error-text); font-weight: 600; font-size: 0.75rem;
+    }
+
+    /* ===== GUIDELINES SECTION ===== */
+    .guidelines-card {
+      grid-column: span 2;
+    }
+
+    .guidelines-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .preset-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-item:hover {
+      background: #f1f5f9;
+      border-color: var(--primary);
+    }
+
+    .preset-item.active {
+      background: #eef2ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .preset-item input { width: auto; margin: 0; }
+
+    .guideline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 0.5rem;
+      background: #f9fafb;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .guideline-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.625rem 0.75rem;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      font-size: 0.8rem;
+      transition: all 0.15s;
+    }
+
+    .guideline-item:hover {
+      border-color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .guideline-item .text {
+      flex: 1;
+      line-height: 1.4;
+    }
+
+    .guideline-item .actions {
+      display: flex;
+      gap: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    .guideline-item .btn-icon {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .add-guideline-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .add-guideline-row input {
+      flex: 1;
+    }
+
+    .guideline-empty {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 768px) {
+      .guidelines-card { grid-column: 1; }
+      .preset-grid { grid-template-columns: 1fr; }
+    }
+    /* ===== STATS STRIP ===== */
+    .stats-strip {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 1rem;
+    }
+
+    .stats-strip-content {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .stat-item-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .stat-label-strip {
+      font-size: 0.7rem;
+      opacity: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value-strip {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .app-branding {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .app-icon-preview {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+
+    .app-name-display {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    /* ===== APP CUSTOMIZATION ===== */
+    .customization-card {
+      grid-column: span 2;
+    }
+
+    .icon-upload-area {
+      border: 2px dashed var(--border);
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      text-align: center;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .icon-upload-area:hover {
+      border-color: var(--primary);
+      background: #f3f4f6;
+    }
+
+    .icon-upload-area.has-icon {
+      border-style: solid;
+      border-color: var(--primary);
+    }
+
+    .icon-preview-large {
+      width: 120px;
+      height: 120px;
+      border-radius: 0.5rem;
+      object-fit: cover;
+      margin: 0 auto 1rem;
+      border: 2px solid var(--border);
+      display: block;
+    }
+
+    .icon-upload-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header id="adminHeader">SchoAI Admin</header>
+  <div class="stats-strip" id="statsStrip">
+    <div class="stats-strip-content">
+      <div class="stat-item-strip">
+        <div class="stat-label-strip">Active Students</div>
+        <div class="stat-value-strip" id="statStudents">-</div>
+      </div>
+      <div class="stat-item-strip">
+        <div class="stat-label-strip">Total Messages</div>
+        <div class="stat-value-strip" id="statMessages">-</div>
+      </div>
+      <div class="stat-item-strip">
+        <div class="stat-label-strip">Total Sessions</div>
+        <div class="stat-value-strip" id="statSessions">-</div>
+      </div>
+      <div class="stat-item-strip">
+        <div class="stat-label-strip">Uptime</div>
+        <div class="stat-value-strip" id="statUptime">-</div>
+      </div>
+    </div>
+    <div class="app-branding">
+      <img id="headerIcon" class="app-icon-preview" src="/api/icon" alt="Icon" onerror="this.style.display='none'">
+      <div class="app-name-display" id="headerAppName">SchoAI</div>
+    </div>
+  </div>
+  <main>
+    <!-- Server Status Card -->
+    <div class="card">
+      <div class="row">
+        <div class="label">Server status</div>
+        <div class="value status-ok" id="statusText">Running</div>
+      </div>
+      <div class="row">
+        <div class="label">Student link (LAN)</div>
+        <div class="value"><a id="studentLink" href="#">-</a></div>
+      </div>
+      <div class="row">
+        <div class="label">API status endpoint</div>
+        <div class="value"><code id="statusEndpoint">/api/status</code></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="openStudent">Open student view</button>
+      </div>
+      <div class="row">
+        <div class="label">Ollama</div>
+        <div class="value" id="ollamaStatus">-</div>
+      </div>
+      <div class="row">
+        <div class="label">Web search</div>
+        <div class="value" id="searchStatus">-</div>
+      </div>
+    </div>
+
+    <!-- Model Card -->
+    <div class="card">
+      <div class="row">
+        <div class="label">Active model</div>
+        <div class="value" id="activeModel">-</div>
+      </div>
+      <div class="row">
+        <div class="label">Available models</div>
+        <select id="modelSelect"></select>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <button class="btn" id="setModel">Set active</button>
+          <button class="btn btn-secondary" id="refreshModels">Refresh</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label">Pull model</div>
+        <input id="pullName" placeholder="e.g. llama3"/>
+        <button class="btn" style="margin-top:6px;" id="pullBtn">Pull</button>
+      </div>
+      <div class="row">
+        <div class="label">Log</div>
+        <pre id="log"></pre>
+      </div>
+    </div>
+
+    <!-- Settings Card -->
+    <div class="card">
+      <div class="row">
+        <div class="label">Web Search (SearxNG)</div>
+        <div class="small">Default: http://localhost:8080</div>
+        <input id="searchBase" placeholder="http://localhost:8080" />
+        <button class="btn" style="margin-top:6px;" id="saveSearch">Save</button>
+      </div>
+      <div class="row">
+        <div class="label">Ollama Base URL</div>
+        <div class="small">Default: http://localhost:11434</div>
+        <input id="ollamaBase" placeholder="http://localhost:11434" />
+        <button class="btn" style="margin-top:6px;" id="saveOllama">Save</button>
+      </div>
+      <div class="row">
+        <div class="label">Max Words</div>
+        <input id="maxWords" type="number" min="20" max="500" step="10" placeholder="120" />
+        <button class="btn" style="margin-top:6px;" id="saveMaxWords">Save</button>
+      </div>
+      <div class="row" style="border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.5rem;">
+        <div class="label">📁 Settings Backup</div>
+        <div class="small">Export or import all preferences as a JSON file</div>
+        <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+          <button class="btn btn-success" id="exportSettings">📤 Export</button>
+          <button class="btn" id="importSettings">📥 Import</button>
+          <input type="file" id="importFile" accept=".json" style="display: none;">
+        </div>
+        <div id="settingsStatus" class="small" style="margin-top: 4px; color: var(--success-text);"></div>
+      </div>
+    </div>
+
+    <!-- Announcements Card -->
+    <div class="card">
+      <div class="row">
+        <div class="label">Announcements</div>
+        <textarea id="annText" placeholder="Share an update..." style="min-height:50px;"></textarea>
+        <button class="btn" style="margin-top:6px;" id="postAnn">Post</button>
+      </div>
+      <div id="annList" style="max-height:120px; overflow-y:auto;"></div>
+    </div>
+
+    <!-- GUIDELINES SECTION - IMPROVED -->
+    <div class="card guidelines-card">
+      <div class="guidelines-header">
+        <div>
+          <div class="label" style="font-size: 0.85rem;">📋 AI Guidelines</div>
+          <div class="small">Rules the AI must follow when answering students</div>
+        </div>
+        <div class="small" id="guidelineCount">0 active</div>
+      </div>
+
+      <div class="label">Quick Presets</div>
+      <div class="preset-grid">
+        <label class="preset-item">
+          <input type="checkbox" class="presetGuideline" value="Keep answers concise; avoid long essays.">
+          <span>✂️ Concise answers</span>
+        </label>
+        <label class="preset-item">
+          <input type="checkbox" class="presetGuideline" value="Use simple language appropriate for students.">
+          <span>📖 Simple language</span>
+        </label>
+        <label class="preset-item">
+          <input type="checkbox" class="presetGuideline" value="If unsure, say you are unsure and suggest how to verify.">
+          <span>❓ Express uncertainty</span>
+        </label>
+        <label class="preset-item">
+          <input type="checkbox" class="presetGuideline" value="Avoid controversial or unsafe instructions.">
+          <span>🛡️ Safe content only</span>
+        </label>
+        <label class="preset-item">
+          <input type="checkbox" class="presetGuideline" value="Always cite sources when using web search results.">
+          <span>📚 Cite sources</span>
+        </label>
+        <label class="preset-item">
+          <input type="checkbox" class="presetGuideline" value="Do not help with homework directly; guide the student instead.">
+          <span>🎓 Guide, don't solve</span>
+        </label>
+      </div>
+
+      <div class="label">Active Guidelines</div>
+      <div class="guideline-list" id="guidelineList">
+        <div class="guideline-empty">No guidelines set. Add presets or create custom ones.</div>
+      </div>
+
+      <div class="add-guideline-row">
+        <input type="text" id="newGuideline" placeholder="Add a custom guideline...">
+        <button class="btn" id="addGuideline">Add</button>
+      </div>
+    </div>
+
+    <!-- APP CUSTOMIZATION CARD -->
+    <div class="card customization-card">
+      <div class="row">
+        <div class="label">🎨 App Customization</div>
+        <div class="small">Customize the app name and school icon</div>
+      </div>
+      
+      <div class="row">
+        <div class="label">App Name</div>
+        <input id="appNameInput" placeholder="SchoAI" />
+        <button class="btn" style="margin-top:6px;" id="saveAppName">Save Name</button>
+      </div>
+
+      <div class="row" style="margin-top: 1rem;">
+        <div class="label">School Icon</div>
+        <div class="icon-upload-area" id="iconUploadArea">
+          <img id="iconPreview" class="icon-preview-large" style="display: none;" alt="Icon preview">
+          <div id="iconUploadText">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📷</div>
+            <div style="font-weight: 600; margin-bottom: 0.25rem;">Click to upload icon</div>
+            <div class="small">PNG, JPG, or GIF (recommended: 256x256px)</div>
+          </div>
+          <input type="file" id="iconFileInput" class="icon-upload-input" accept="image/*">
+        </div>
+        <button class="btn btn-danger" id="removeIcon" style="margin-top: 0.5rem; display: none;">Remove Icon</button>
+      </div>
+    </div>
+
+    <!-- WEBSITE BLOCKING CARD -->
+    <div class="card customization-card">
+      <div class="row">
+        <div class="label">🚫 Website Blocking</div>
+        <div class="small">Block websites from being accessed by students. All navigation is routed through the server proxy.</div>
+      </div>
+      
+      <div class="row">
+        <div class="label">Search Websites by Keyword</div>
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+          <input id="websiteSearchInput" placeholder="e.g., gaming sites, social media, video streaming..." style="flex: 1;" />
+          <button class="btn" id="searchWebsitesBtn">🔍 Search</button>
+        </div>
+        <div id="websiteSearchResults" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 0.375rem; padding: 0.5rem; display: none;">
+          <!-- Search results will appear here -->
+        </div>
+        <button class="btn btn-secondary" id="loadMoreWebsitesBtn" style="margin-top: 0.5rem; display: none;">Load More</button>
+      </div>
+
+      <div class="row" style="margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+        <div class="label">Add Website Manually</div>
+        <div style="display: flex; gap: 0.5rem;">
+          <input id="manualWebsiteInput" placeholder="example.com or https://example.com" style="flex: 1;" />
+          <button class="btn btn-danger" id="addManualWebsiteBtn">+ Block</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+        <div class="label">Blocked Websites (<span id="blockedCount">0</span>)</div>
+        <div id="blockedSitesList" style="max-height: 250px; overflow-y: auto; border: 1px solid var(--border); border-radius: 0.375rem; padding: 0.5rem; background: #f9fafb;">
+          <div style="text-align: center; color: var(--text-muted); padding: 1rem;">No websites blocked yet</div>
+        </div>
+        <button class="btn btn-success" id="unblockAllBtn" style="margin-top: 0.5rem; display: none;">Unblock All</button>
+      </div>
+    </div>
+
+    <footer style="grid-column: 1 / -1; text-align: center; padding: 1rem; font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 0.5rem;">
+      SchoAI Management — Made by <strong>AJ (Ahmed Jouini)</strong>
+    </footer>
+  </main>
+
+  <script>
+    const studentLinkEl = document.getElementById('studentLink');
+    const statusEndpointEl = document.getElementById('statusEndpoint');
+    const activeModelEl = document.getElementById('activeModel');
+    const modelSelect = document.getElementById('modelSelect');
+    const logEl = document.getElementById('log');
+    let cachedStudentLink = '#';
+    let currentGuidelines = [];
+
+    function log(msg) {
+      logEl.textContent += msg + "\n";
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    async function fetchJson(url, options) {
+      const res = await fetch(url, options);
+      if (!res.ok) throw new Error(await res.text());
+      return await res.json();
+    }
+
+    async function refreshStatus() {
+      const data = await fetchJson('/api/status');
+      cachedStudentLink = data.studentLink || '#';
+      studentLinkEl.href = cachedStudentLink;
+      studentLinkEl.textContent = cachedStudentLink;
+      statusEndpointEl.textContent = window.location.origin + '/api/status';
+      activeModelEl.textContent = data.activeModel || '-';
+      document.getElementById('searchBase').value = data.searchBaseUrl || 'http://localhost:8080';
+      document.getElementById('ollamaBase').value = data.ollamaBaseUrl || 'http://localhost:11434';
+      document.getElementById('maxWords').value = data.maxWords || 120;
+      currentGuidelines = data.guidelines || [];
+      renderGuidelines();
+    }
+
+    async function refreshModels() {
+      const data = await fetchJson('/api/models');
+      modelSelect.innerHTML = '';
+      (data.models || []).forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.name;
+        opt.textContent = m.name;
+        modelSelect.appendChild(opt);
+      });
+      if (data.models && data.models.length === 0) {
+        const opt = document.createElement('option');
+        opt.textContent = 'No models';
+        modelSelect.appendChild(opt);
+      }
+    }
+
+    async function setActiveModel() {
+      const model = modelSelect.value;
+      if (!model) return;
+      await fetchJson('/api/set-model', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model })
+      });
+      log('Active model set to ' + model);
+      refreshStatus();
+    }
+
+    async function pullModel() {
+      const name = document.getElementById('pullName').value.trim();
+      if (!name) return;
+      log('Pulling ' + name + ' ...');
+      const res = await fetch('/api/pull', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: name })
+      });
+      const txt = await res.text();
+      log(txt);
+      refreshModels();
+    }
+
+    async function loadAnnouncements() {
+      const data = await fetchJson('/api/announcements');
+      const list = document.getElementById('annList');
+      list.innerHTML = '';
+      data.forEach(entry => {
+        const div = document.createElement('div');
+        div.className = 'ann-item';
+        const ts = entry.createdUtc ? new Date(entry.createdUtc).toLocaleString() : '';
+        div.textContent = ts ? `[${ts}] ${entry.text}` : entry.text;
+        list.appendChild(div);
+      });
+    }
+
+    async function postAnnouncement() {
+      const text = document.getElementById('annText').value.trim();
+      if (!text) return;
+      await fetchJson('/api/announcements', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+      document.getElementById('annText').value = '';
+      loadAnnouncements();
+    }
+
+    // ===== GUIDELINES MANAGEMENT =====
+    function renderGuidelines() {
+      const container = document.getElementById('guidelineList');
+      document.getElementById('guidelineCount').textContent = currentGuidelines.length + ' active';
+      
+      // Update preset checkboxes
+      document.querySelectorAll('.presetGuideline').forEach(cb => {
+        cb.checked = currentGuidelines.includes(cb.value);
+        cb.closest('.preset-item').classList.toggle('active', cb.checked);
+      });
+
+      if (currentGuidelines.length === 0) {
+        container.innerHTML = '<div class="guideline-empty">No guidelines set. Add presets or create custom ones.</div>';
+        return;
+      }
+
+      container.innerHTML = currentGuidelines.map((g, i) => `
+        <div class="guideline-item">
+          <div class="text">${escapeHtml(g)}</div>
+          <div class="actions">
+            <button class="btn btn-icon btn-secondary" onclick="editGuideline(${i})" title="Edit">✏️</button>
+            <button class="btn btn-icon btn-danger" onclick="deleteGuideline(${i})" title="Delete">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    async function saveGuidelines() {
+      try {
+        await fetchJson('/api/guidelines', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ guidelines: currentGuidelines })
+        });
+        log('Guidelines saved (' + currentGuidelines.length + ' total)');
+        renderGuidelines();
+      } catch (err) {
+        log('Guidelines error: ' + err.message);
+      }
+    }
+
+    window.deleteGuideline = async function(index) {
+      currentGuidelines.splice(index, 1);
+      await saveGuidelines();
+    };
+
+    window.editGuideline = function(index) {
+      const newText = prompt('Edit guideline:', currentGuidelines[index]);
+      if (newText !== null && newText.trim()) {
+        currentGuidelines[index] = newText.trim();
+        saveGuidelines();
+      }
+    };
+
+    document.getElementById('addGuideline').addEventListener('click', async () => {
+      const input = document.getElementById('newGuideline');
+      const text = input.value.trim();
+      if (!text) return;
+      if (!currentGuidelines.includes(text)) {
+        currentGuidelines.push(text);
+        await saveGuidelines();
+      }
+      input.value = '';
+    });
+
+    document.getElementById('newGuideline').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') document.getElementById('addGuideline').click();
+    });
+
+    document.querySelectorAll('.presetGuideline').forEach(cb => {
+      cb.addEventListener('change', async () => {
+        if (cb.checked && !currentGuidelines.includes(cb.value)) {
+          currentGuidelines.push(cb.value);
+        } else if (!cb.checked) {
+          currentGuidelines = currentGuidelines.filter(g => g !== cb.value);
+        }
+        await saveGuidelines();
+      });
+    });
+
+    // Event listeners
+    document.getElementById('openStudent').addEventListener('click', () => {
+      if (cachedStudentLink && cachedStudentLink !== '#') window.open(cachedStudentLink, '_blank');
+    });
+    document.getElementById('setModel').addEventListener('click', setActiveModel);
+    document.getElementById('refreshModels').addEventListener('click', refreshModels);
+    document.getElementById('pullBtn').addEventListener('click', pullModel);
+    document.getElementById('postAnn').addEventListener('click', postAnnouncement);
+    
+    document.getElementById('saveSearch').addEventListener('click', async () => {
+      const baseUrl = document.getElementById('searchBase').value.trim();
+      if (!baseUrl) return;
+      try {
+        await fetchJson('/api/search-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ baseUrl })
+        });
+        log('Search base set to ' + baseUrl);
+      } catch (err) {
+        log('Search base error: ' + err.message);
+      }
+    });
+    
+    document.getElementById('saveOllama').addEventListener('click', async () => {
+      const baseUrl = document.getElementById('ollamaBase').value.trim();
+      if (!baseUrl) return;
+      try {
+        await fetchJson('/api/ollama-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ baseUrl })
+        });
+        log('Ollama base set to ' + baseUrl);
+        await refreshHealth();
+      } catch (err) {
+        log('Ollama base error: ' + err.message);
+      }
+    });
+    
+    document.getElementById('saveMaxWords').addEventListener('click', async () => {
+      const val = parseInt(document.getElementById('maxWords').value, 10);
+      if (!val || val <= 0) return;
+      try {
+        await fetchJson('/api/max-words', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ maxWords: val })
+        });
+        log('Max words set to ' + val);
+      } catch (err) {
+        log('Max words error: ' + err.message);
+      }
+    });
+
+    async function refreshHealth() {
+      try {
+        const data = await fetchJson('/api/health');
+        setPill('ollamaStatus', data.ollama);
+        setPill('searchStatus', data.search);
+      } catch (err) {
+        setPill('ollamaStatus', { ok:false, message:'err' });
+        setPill('searchStatus', { ok:false, message:'err' });
+      }
+    }
+
+    function setPill(id, obj) {
+      const el = document.getElementById(id);
+      const ok = obj && obj.ok;
+      el.className = ok ? 'pill-ok' : 'pill-bad';
+      el.textContent = ok ? 'OK' : (obj && obj.message ? obj.message : 'Error');
+    }
+
+    // ===== Settings Export/Import =====
+    document.getElementById('exportSettings').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/config/export');
+        if (!res.ok) throw new Error(await res.text());
+        const config = await res.json();
+        config._exportedAt = new Date().toISOString();
+        config._version = '1.0';
+        config._app = 'SchoAI';
+        
+        const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `schoai-settings-${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        document.getElementById('settingsStatus').textContent = '✅ Exported!';
+        log('Settings exported');
+        setTimeout(() => document.getElementById('settingsStatus').textContent = '', 3000);
+      } catch (err) {
+        log('Export error: ' + err.message);
+        document.getElementById('settingsStatus').textContent = '❌ Failed';
+      }
+    });
+
+    document.getElementById('importSettings').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      try {
+        const text = await file.text();
+        const config = JSON.parse(text);
+        if (config._app && config._app !== 'SchoAI') throw new Error('Invalid config file');
+        delete config._exportedAt; delete config._version; delete config._app;
+        
+        const res = await fetch('/api/config/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(config)
+        });
+        if (!res.ok) throw new Error(await res.text());
+        
+        document.getElementById('settingsStatus').textContent = '✅ Imported!';
+        log('Settings imported');
+        setTimeout(async () => {
+          await refreshStatus();
+          await loadAnnouncements();
+          document.getElementById('settingsStatus').textContent = '';
+        }, 1000);
+      } catch (err) {
+        log('Import error: ' + err.message);
+        document.getElementById('settingsStatus').textContent = '❌ Failed';
+      }
+      e.target.value = '';
+    });
+
+    // ===== STATS MANAGEMENT =====
+    async function loadStats() {
+      try {
+        const data = await fetchJson('/api/stats');
+        document.getElementById('statStudents').textContent = data.uniqueStudents || 0;
+        document.getElementById('statMessages').textContent = formatNumber(data.totalMessages || 0);
+        document.getElementById('statSessions').textContent = formatNumber(data.totalSessions || 0);
+        
+        const uptimeDays = Math.floor(data.uptimeDays || 0);
+        const uptimeHours = Math.floor((data.uptimeHours || 0) % 24);
+        let uptimeText = '';
+        if (uptimeDays > 0) {
+          uptimeText = `${uptimeDays}d ${uptimeHours}h`;
+        } else {
+          uptimeText = `${uptimeHours}h`;
+        }
+        document.getElementById('statUptime').textContent = uptimeText;
+      } catch (err) {
+        console.error('Failed to load stats:', err);
+      }
+    }
+
+    function formatNumber(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+      return num.toString();
+    }
+
+    // ===== APP CUSTOMIZATION =====
+    async function loadAppConfig() {
+      try {
+        const data = await fetchJson('/api/app-config');
+        document.getElementById('appNameInput').value = data.appName || 'SchoAI';
+        document.getElementById('headerAppName').textContent = data.appName || 'SchoAI';
+        document.getElementById('adminHeader').textContent = (data.appName || 'SchoAI') + ' Admin';
+        
+        if (data.iconPath) {
+          const iconUrl = '/api/icon?' + new Date().getTime();
+          document.getElementById('headerIcon').src = iconUrl;
+          document.getElementById('iconPreview').src = iconUrl;
+          document.getElementById('iconPreview').style.display = 'block';
+          document.getElementById('iconUploadText').style.display = 'none';
+          document.getElementById('iconUploadArea').classList.add('has-icon');
+          document.getElementById('removeIcon').style.display = 'block';
+        } else {
+          document.getElementById('iconPreview').style.display = 'none';
+          document.getElementById('iconUploadText').style.display = 'block';
+          document.getElementById('iconUploadArea').classList.remove('has-icon');
+          document.getElementById('removeIcon').style.display = 'none';
+        }
+      } catch (err) {
+        console.error('Failed to load app config:', err);
+      }
+    }
+
+    document.getElementById('saveAppName').addEventListener('click', async () => {
+      const appName = document.getElementById('appNameInput').value.trim() || 'SchoAI';
+      try {
+        await fetchJson('/api/app-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ appName })
+        });
+        log('App name updated to: ' + appName);
+        await loadAppConfig();
+      } catch (err) {
+        log('Failed to update app name: ' + err.message);
+      }
+    });
+
+    document.getElementById('iconUploadArea').addEventListener('click', () => {
+      document.getElementById('iconFileInput').click();
+    });
+
+    document.getElementById('iconFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      if (!file.type.startsWith('image/')) {
+        log('Please select an image file');
+        return;
+      }
+      
+      if (file.size > 5 * 1024 * 1024) {
+        log('Image file too large (max 5MB)');
+        return;
+      }
+      
+      try {
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+          try {
+            await fetchJson('/api/app-config', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ iconData: event.target.result })
+            });
+            log('Icon uploaded successfully');
+            await loadAppConfig();
+          } catch (err) {
+            log('Failed to upload icon: ' + err.message);
+          }
+        };
+        reader.readAsDataURL(file);
+      } catch (err) {
+        log('Failed to read file: ' + err.message);
+      }
+    });
+
+    document.getElementById('removeIcon').addEventListener('click', async () => {
+      if (!confirm('Remove the school icon?')) return;
+      try {
+        await fetchJson('/api/app-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ appName: document.getElementById('appNameInput').value.trim() || 'SchoAI', removeIcon: true })
+        });
+        log('Icon removed');
+        await loadAppConfig();
+      } catch (err) {
+        log('Failed to remove icon: ' + err.message);
+      }
+    });
+
+    // Initialize
+    (async function init() {
+      try {
+        await refreshStatus();
+        await refreshModels();
+        await loadAnnouncements();
+        await refreshHealth();
+        await loadStats();
+        await loadAppConfig();
+        
+        // Refresh stats every 10 seconds
+        setInterval(loadStats, 10000);
+        
+        // Load blocked sites on init
+        await loadBlockedSites();
+      } catch (err) {
+        log('Error: ' + err.message);
+      }
+    })();
+
+    // ===== WEBSITE BLOCKING =====
+    let currentSearchKeyword = '';
+    let currentSearchPage = 1;
+    let hasMoreResults = false;
+
+    async function loadBlockedSites() {
+      try {
+        const data = await fetchJson('/api/blocked-sites');
+        const blocked = data.blockedSites || [];
+        document.getElementById('blockedCount').textContent = blocked.length;
+        
+        const listEl = document.getElementById('blockedSitesList');
+        const unblockAllBtn = document.getElementById('unblockAllBtn');
+        
+        if (blocked.length === 0) {
+          listEl.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 1rem;">No websites blocked yet</div>';
+          unblockAllBtn.style.display = 'none';
+        } else {
+          listEl.innerHTML = blocked.map(site => `
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem; background: white; border: 1px solid var(--border); border-radius: 0.25rem; margin-bottom: 0.25rem;">
+              <span style="font-weight: 500; color: var(--text-main);">${escapeHtml(site)}</span>
+              <button class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="unblockSite('${escapeHtml(site)}')">Remove</button>
+            </div>
+          `).join('');
+          unblockAllBtn.style.display = 'block';
+        }
+      } catch (err) {
+        log('Failed to load blocked sites: ' + err.message);
+      }
+    }
+
+    window.unblockSite = async function(site) {
+      if (!confirm(`Unblock ${site}?`)) return;
+      try {
+        await fetchJson('/api/unblock-site', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ site })
+        });
+        log('Unblocked: ' + site);
+        await loadBlockedSites();
+        // Refresh search results if visible
+        if (document.getElementById('websiteSearchResults').style.display !== 'none') {
+          await searchWebsites(currentSearchKeyword, 1, true);
+        }
+      } catch (err) {
+        log('Failed to unblock site: ' + err.message);
+      }
+    };
+
+    document.getElementById('addManualWebsiteBtn').addEventListener('click', async () => {
+      const site = document.getElementById('manualWebsiteInput').value.trim();
+      if (!site) {
+        log('Please enter a website');
+        return;
+      }
+      
+      try {
+        await fetchJson('/api/blocked-sites', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ site })
+        });
+        log('Blocked: ' + site);
+        document.getElementById('manualWebsiteInput').value = '';
+        await loadBlockedSites();
+        if (document.getElementById('websiteSearchResults').style.display !== 'none') {
+          await searchWebsites(currentSearchKeyword, 1, true);
+        }
+      } catch (err) {
+        log('Failed to block site: ' + err.message);
+      }
+    });
+
+    document.getElementById('manualWebsiteInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') document.getElementById('addManualWebsiteBtn').click();
+    });
+
+    async function searchWebsites(keyword, page = 1, reset = false) {
+      const resultsEl = document.getElementById('websiteSearchResults');
+      const loadMoreBtn = document.getElementById('loadMoreWebsitesBtn');
+      
+      if (reset) {
+        resultsEl.style.display = 'block';
+        resultsEl.innerHTML = '<div style="text-align: center; padding: 1rem; color: var(--text-muted);">Searching...</div>';
+        currentSearchPage = 1;
+        currentSearchKeyword = keyword;
+      }
+      
+      try {
+        const data = await fetchJson(`/api/search-websites?keyword=${encodeURIComponent(keyword)}&page=${page}`);
+        const websites = data.websites || [];
+        hasMoreResults = data.hasMore || false;
+        
+        if (reset) {
+          if (websites.length === 0) {
+            resultsEl.innerHTML = '<div style="text-align: center; padding: 1rem; color: var(--text-muted);">No websites found</div>';
+            loadMoreBtn.style.display = 'none';
+            return;
+          }
+          resultsEl.innerHTML = '';
+        }
+        
+        websites.forEach(w => {
+          const div = document.createElement('div');
+          div.style.cssText = 'display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; background: white; border: 1px solid var(--border); border-radius: 0.25rem; margin-bottom: 0.5rem;';
+          div.innerHTML = `
+            <div style="flex: 1;">
+              <div style="font-weight: 600; color: var(--text-main); margin-bottom: 0.25rem;">${escapeHtml(w.title || w.domain)}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(w.domain)}</div>
+              ${w.blocked ? '<span style="font-size: 0.7rem; color: #dc2626; font-weight: 600;">🚫 Already Blocked</span>' : ''}
+            </div>
+            <button class="btn ${w.blocked ? 'btn-secondary' : 'btn-danger'}" style="padding: 0.4rem 0.75rem; font-size: 0.75rem; margin-left: 0.5rem;" 
+                    onclick="blockWebsite('${escapeHtml(w.domain)}')" ${w.blocked ? 'disabled' : ''}>
+              ${w.blocked ? 'Blocked' : 'Block'}
+            </button>
+          `;
+          resultsEl.appendChild(div);
+        });
+        
+        loadMoreBtn.style.display = hasMoreResults ? 'block' : 'none';
+        currentSearchPage = page;
+      } catch (err) {
+        if (reset) {
+          resultsEl.innerHTML = `<div style="text-align: center; padding: 1rem; color: #dc2626;">Error: ${escapeHtml(err.message)}</div>`;
+        }
+        log('Search failed: ' + err.message);
+      }
+    }
+
+    window.blockWebsite = async function(domain) {
+      try {
+        await fetchJson('/api/blocked-sites', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ site: domain })
+        });
+        log('Blocked: ' + domain);
+        await loadBlockedSites();
+        // Refresh search results
+        await searchWebsites(currentSearchKeyword, 1, true);
+      } catch (err) {
+        log('Failed to block site: ' + err.message);
+      }
+    };
+
+    document.getElementById('searchWebsitesBtn').addEventListener('click', () => {
+      const keyword = document.getElementById('websiteSearchInput').value.trim();
+      if (!keyword) {
+        log('Please enter a keyword');
+        return;
+      }
+      searchWebsites(keyword, 1, true);
+    });
+
+    document.getElementById('websiteSearchInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') document.getElementById('searchWebsitesBtn').click();
+    });
+
+    document.getElementById('loadMoreWebsitesBtn').addEventListener('click', () => {
+      if (currentSearchKeyword && hasMoreResults) {
+        searchWebsites(currentSearchKeyword, currentSearchPage + 1, false);
+      }
+    });
+
+    document.getElementById('unblockAllBtn').addEventListener('click', async () => {
+      const data = await fetchJson('/api/blocked-sites');
+      const blocked = data.blockedSites || [];
+      if (blocked.length === 0) return;
+      
+      if (!confirm(`Unblock all ${blocked.length} websites?`)) return;
+      
+      try {
+        for (const site of blocked) {
+          await fetchJson('/api/unblock-site', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ site })
+          });
+        }
+        log(`Unblocked all ${blocked.length} websites`);
+        await loadBlockedSites();
+      } catch (err) {
+        log('Failed to unblock all: ' + err.message);
+      }
+    });
+  </script>
+</body>
+</html>

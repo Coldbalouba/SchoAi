@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Authors>AJ (Ahmed Jouini)</Authors>
+    <Company>SchoAI</Company>
+    <Product>SchoAI Management</Product>
+    <Copyright>Copyright (c) Ahmed Jouini</Copyright>
+    <Description>School AI Management - Local AI assistant for students with web search, guidelines, and website blocking</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="wwwroot\**\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>
